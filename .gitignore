@@ -1,0 +1,19 @@
+# Build & IDE artifacts
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Node / Frontend artifacts
+client/node_modules/
+client/dist/
+client/.env
+client/.env.local
+
+# Secrets & local runtime files
+.env
+NuGet.Config
+appsettings.*.local.json
+src/DentalClinic.API/App_Data/
+SecureUploads/

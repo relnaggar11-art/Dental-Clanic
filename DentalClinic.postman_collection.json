@@ -1,0 +1,253 @@
+{
+  "info": {
+    "name": "Dental Clinic Management System (DCMS) API",
+    "description": "End-to-end REST API collection for DCMS (.NET 8 Clean Architecture)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5024" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "patientId", "value": "" },
+    { "key": "doctorId", "value": "" },
+    { "key": "invoiceId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Auth & Users",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"emailOrUserName\": \"admin\",\n  \"password\": \"REPLACE_WITH_CONFIGURED_PASSWORD\"\n}" }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/refresh-token",
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" }
+          }
+        },
+        {
+          "name": "Get Users (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/users?pageNumber=1&pageSize=20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Patients & Attachments",
+      "item": [
+        {
+          "name": "List Patients",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/patients?pageNumber=1&pageSize=20"
+          }
+        },
+        {
+          "name": "Create Patient",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/patients",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Mona Adel\",\n  \"phone\": \"+201011223344\",\n  \"dateOfBirth\": \"1994-03-20\",\n  \"gender\": \"Female\",\n  \"allergies\": \"Penicillin\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Patient Detail",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/patients/{{patientId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Doctors & Appointments",
+      "item": [
+        {
+          "name": "List Doctors",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/doctors?pageNumber=1&pageSize=20"
+          }
+        },
+        {
+          "name": "Check Doctor Availability",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/doctors/{{doctorId}}/availability?date=2026-12-10&durationMinutes=30"
+          }
+        },
+        {
+          "name": "Create Appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/appointments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"startTimeUtc\": \"2026-12-10T10:00:00Z\",\n  \"durationMinutes\": 30,\n  \"reason\": \"Routine Dental Checkup\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Dental Chart, Records & Plans",
+      "item": [
+        {
+          "name": "Get FDI Catalog (52 Teeth + 8 Surfaces)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/dental-chart/catalog"
+          }
+        },
+        {
+          "name": "Get Patient Odontogram",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/patients/{{patientId}}/dental-chart"
+          }
+        },
+        {
+          "name": "Record Surface Condition (Tooth 36 Occlusal Caries)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/patients/{{patientId}}/dental-chart/conditions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fdiToothCode\": 36,\n  \"surfaceCode\": \"O\",\n  \"conditionType\": \"Caries\",\n  \"conditionStatus\": \"Planned\",\n  \"notes\": \"Occlusal pit caries\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Procedures",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/procedures"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Billing, Payments & Reports",
+      "item": [
+        {
+          "name": "List Invoices",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/invoices"
+          }
+        },
+        {
+          "name": "Printable Invoice",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/invoices/{{invoiceId}}/print"
+          }
+        },
+        {
+          "name": "Record Partial/Full Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoiceId\": \"{{invoiceId}}\",\n  \"amount\": 500,\n  \"paymentMethod\": \"Cash\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Dashboard KPIs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/reports/dashboard"
+          }
+        },
+        {
+          "name": "Monthly Revenue Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/reports/revenue?granularity=monthly"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Inventory & Reminders",
+      "item": [
+        {
+          "name": "Upcoming Appointment Reminders (24h)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/appointments/upcoming-reminders?hoursAhead=24"
+          }
+        },
+        {
+          "name": "List Inventory Supplies",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/inventory"
+          }
+        },
+        {
+          "name": "Get Low-Stock Alerts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/inventory/low-stock"
+          }
+        },
+        {
+          "name": "Get Patient Timeline",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/patients/{{patientId}}/timeline"
+          }
+        }
+      ]
+    }
+  ]
+}

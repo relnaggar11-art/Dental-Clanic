@@ -1,0 +1,47 @@
+@baseUrl = http://localhost:5024
+
+### Health Check
+GET {{baseUrl}}/health
+
+### 1. Login (Set SeedAdmin credentials first)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "emailOrUserName": "admin",
+  "password": "REPLACE_WITH_CONFIGURED_PASSWORD"
+}
+
+### 2. Get FDI Dental Chart Catalog (52 teeth + 8 surfaces)
+GET {{baseUrl}}/api/dental-chart/catalog
+Authorization: Bearer {{accessToken}}
+
+### 3. Get Procedure Catalog
+GET {{baseUrl}}/api/procedures?pageNumber=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### 4. Create Patient
+POST {{baseUrl}}/api/patients
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Youssef Ibrahim",
+  "phone": "+201098765432",
+  "dateOfBirth": "1992-08-15",
+  "gender": "Male",
+  "allergies": "None",
+  "chronicConditions": "None"
+}
+
+### 5. Dashboard KPIs
+GET {{baseUrl}}/api/reports/dashboard
+Authorization: Bearer {{accessToken}}
+
+### 6. Upcoming Appointment Reminders (24h)
+GET {{baseUrl}}/api/appointments/upcoming-reminders?hoursAhead=24
+Authorization: Bearer {{accessToken}}
+
+### 7. Low-Stock Dental Supplies
+GET {{baseUrl}}/api/inventory/low-stock
+Authorization: Bearer {{accessToken}}

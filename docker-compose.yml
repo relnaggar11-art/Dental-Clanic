@@ -1,0 +1,52 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: dcms-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - dcms_sql_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dcms-api
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=DentalClinicDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=true"
+      Jwt__Key: "${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY (min 32 chars) in .env}"
+      Storage__UploadsRootPath: "/app/SecureUploads"
+      SeedAdmin__Email: "${SEED_ADMIN_EMAIL:-}"
+      SeedAdmin__UserName: "${SEED_ADMIN_USERNAME:-}"
+      SeedAdmin__Password: "${SEED_ADMIN_PASSWORD:-}"
+    ports:
+      - "8080:8080"
+    volumes:
+      - dcms_uploads:/app/SecureUploads
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: dcms-client
+    depends_on:
+      - api
+    ports:
+      - "3000:80"
+
+volumes:
+  dcms_sql_data:
+  dcms_uploads:
